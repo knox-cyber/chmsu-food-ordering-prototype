@@ -1,236 +1,460 @@
-const stalls = [
+// ==================== STATE DATA ====================
+let menuItems = [
   {
-    id: 'sisig',
+    id: 'item-1',
     stall: 'Campus Bite',
-    desc: 'Rice Meals & Snacks • Open',
-    item: 'Chicken Sisig w/ Rice',
-    price: 65
+    name: 'Chicken Sisig w/ Rice',
+    desc: 'Crispy chopped chicken sisig with calamansi, chili, and steamed rice.',
+    price: 65,
+    emoji: '🍛',
+    available: true
   },
   {
-    id: 'milk-tea',
+    id: 'item-2',
+    stall: 'Campus Bite',
+    name: 'Burger Steak Meal',
+    desc: '2 juicy beef patties smothered in mushroom gravy with java rice.',
+    price: 60,
+    emoji: '🍔',
+    available: true
+  },
+  {
+    id: 'item-3',
     stall: 'Brewha',
-    desc: 'Milk Tea & Iced Coffee • Open',
-    item: 'Okinawa Milk Tea (Large)',
-    price: 55
+    name: 'Okinawa Milk Tea (Large)',
+    desc: 'Roasted brown sugar milk tea with chewy tapioca pearls.',
+    price: 55,
+    emoji: '🧋',
+    available: true
   },
   {
-    id: 'fries',
+    id: 'item-4',
+    stall: 'Brewha',
+    name: 'Iced Spanish Latte',
+    desc: 'Chilled espresso blended with creamy condensed and fresh milk.',
+    price: 65,
+    emoji: '☕',
+    available: true
+  },
+  {
+    id: 'item-5',
     stall: 'Potato Corner',
-    desc: 'Flavored Fries • Open',
-    item: 'Jumbo Fries (Cheese/BBQ)',
-    price: 75
+    name: 'Jumbo Flavored Fries',
+    desc: 'Freshly cooked crispy fries tossed in Cheese, BBQ, or Sour Cream.',
+    price: 75,
+    emoji: '🍟',
+    available: true
+  },
+  {
+    id: 'item-6',
+    stall: 'Talisay Fresh Buko',
+    name: 'Chilled Buko Shake',
+    desc: 'Pure young coconut blended with crushed ice and milk.',
+    price: 45,
+    emoji: '🥥',
+    available: true
   }
 ];
 
 let cart = [
-  { id: 'sisig', name: 'Chicken Sisig w/ Rice', price: 65, qty: 1 },
-  { id: 'milk-tea', name: 'Okinawa Milk Tea (Large)', price: 55, qty: 1 }
+  { id: 'item-1', qty: 1 },
+  { id: 'item-3', qty: 1 }
 ];
 
-let vendorOrders = [
-  { id: '#QK-1045', customer: 'Juan Dela Cruz', items: '2x Chicken Sisig w/ Rice', amount: 130, status: 'Pending' },
-  { id: '#QK-1042', customer: 'Dhanice Erasmo', items: '1x Chicken Sisig w/ Rice', amount: 65, status: 'Preparing' },
-  { id: '#QK-1039', customer: 'Maria Santos', items: '1x Jumbo Fries', amount: 75, status: 'Ready' }
+let orders = [
+  {
+    id: '#QK-1045',
+    customer: 'Juan Dela Cruz',
+    items: '2x Chicken Sisig w/ Rice',
+    mode: 'Pickup',
+    total: 130,
+    status: 'Pending'
+  },
+  {
+    id: '#QK-1042',
+    customer: 'Dhanice Erasmo',
+    items: '1x Chicken Sisig w/ Rice, 1x Okinawa Milk Tea',
+    mode: 'Campus Pickup',
+    total: 120,
+    status: 'Preparing'
+  },
+  {
+    id: '#QK-1039',
+    customer: 'Maria Santos',
+    items: '1x Jumbo Flavored Fries',
+    mode: 'Room Delivery (CCS 204)',
+    total: 85,
+    status: 'Ready'
+  }
 ];
 
-let adminStalls = [
-  { name: 'Campus Bite', owner: 'Pedro Reyes', sales: 4200, status: 'Approved' },
-  { name: 'Brewha', owner: 'Ana Lim', sales: 5120, status: 'Approved' },
-  { name: 'Talisay Fresh Buko', owner: 'Mark Gomez', sales: 0, status: 'Pending Approval' }
+let stalls = [
+  { name: 'Campus Bite', owner: 'Pedro Reyes', sales: 4850, status: 'Approved' },
+  { name: 'Brewha', owner: 'Ana Lim', sales: 5320, status: 'Approved' },
+  { name: 'Potato Corner', owner: 'Carlo Mendoza', sales: 4150, status: 'Approved' },
+  { name: 'Talisay Fresh Buko', owner: 'Mark Gomez', sales: 950, status: 'Pending Approval' }
 ];
 
-let nextOrderNum = 1046;
+let selectedStallFilter = 'All';
+let trackedOrderId = '#QK-1042';
+let nextOrderNumber = 1046;
+let vendorRevenue = 1850;
 
-function formatPeso(amount) {
-  return '₱' + Number(amount).toLocaleString('en-PH', {
+// ==================== HELPERS ====================
+function formatPeso(val) {
+  return '₱' + Number(val).toLocaleString('en-PH', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2
   });
 }
 
-function switchRole(roleId, btn) {
-  document.querySelectorAll('.screen').forEach((screen) => screen.classList.remove('active'));
-  document.querySelectorAll('.demo-tabs button').forEach((button) => button.classList.remove('active'));
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
 
-  document.getElementById(roleId).classList.add('active');
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+// ==================== ROLE SWITCHING ====================
+function switchRole(role, btn) {
+  document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
+  document.querySelectorAll('.demo-tabs button').forEach((b) => b.classList.remove('active'));
+
+  document.getElementById(role).classList.add('active');
   btn.classList.add('active');
 
   const greeting = document.getElementById('user-greeting');
-  if (roleId === 'customer') {
-    greeting.innerHTML = 'Logged in as: <strong>Student (Dhanice)</strong>';
-  } else if (roleId === 'vendor') {
-    greeting.innerHTML = 'Logged in as: <strong>Vendor (Campus Bite)</strong>';
-  } else if (roleId === 'admin') {
-    greeting.innerHTML = 'Logged in as: <strong>CHMSU Administrator</strong>';
+  if (role === 'customer') {
+    greeting.innerHTML = 'Logged in as: <strong>Dhanice Erasmo (BSIS Student)</strong>';
+  } else if (role === 'vendor') {
+    greeting.innerHTML = 'Logged in as: <strong>Pedro Reyes (Vendor — Campus Bite)</strong>';
+  } else {
+    greeting.innerHTML = 'Logged in as: <strong>CHMSU Canteen Administrator</strong>';
   }
 }
 
-function renderStalls() {
+// ==================== CUSTOMER PORTAL ====================
+function renderStallFilters() {
+  const approvedStallNames = stalls.filter((s) => s.status === 'Approved').map((s) => s.name);
+  const filters = ['All', ...approvedStallNames];
+  const container = document.getElementById('stallFilters');
+
+  container.innerHTML = filters
+    .map(
+      (name) => `
+      <button
+        class="pill-btn ${selectedStallFilter === name ? 'active' : ''}"
+        onclick="setStallFilter('${name}')"
+      >
+        ${name}
+      </button>
+    `
+    )
+    .join('');
+}
+
+function setStallFilter(name) {
+  selectedStallFilter = name;
+  renderStallFilters();
+  renderMenu();
+}
+
+function renderMenu() {
   const query = document.getElementById('searchInput').value.trim().toLowerCase();
-  const grid = document.getElementById('stallsGrid');
+  const approvedStallNames = stalls.filter((s) => s.status === 'Approved').map((s) => s.name);
+  const grid = document.getElementById('menuGrid');
 
-  const filtered = stalls.filter(
-    (s) =>
-      s.stall.toLowerCase().includes(query) ||
-      s.item.toLowerCase().includes(query) ||
-      s.desc.toLowerCase().includes(query)
-  );
+  const visible = menuItems.filter((item) => {
+    if (!approvedStallNames.includes(item.stall)) return false;
+    if (selectedStallFilter !== 'All' && item.stall !== selectedStallFilter) return false;
+    return (
+      item.name.toLowerCase().includes(query) ||
+      item.stall.toLowerCase().includes(query) ||
+      item.desc.toLowerCase().includes(query)
+    );
+  });
 
-  if (filtered.length === 0) {
-    grid.innerHTML = '<div class="card"><p class="muted-text">No matching stalls or food found.</p></div>';
+  if (visible.length === 0) {
+    grid.innerHTML = `
+      <div class="card empty-card">
+        <p>No matching food items or stalls found.</p>
+      </div>
+    `;
     return;
   }
 
-  grid.innerHTML = filtered
+  grid.innerHTML = visible
     .map(
-      (s) => `
-      <div class="card">
-        <h3>${s.stall}</h3>
-        <p class="stall-desc">${s.desc}</p>
-        <div class="stall-item-row">
-          <span>${s.item}</span>
-          <strong>${formatPeso(s.price)}</strong>
+      (item) => `
+      <div class="card menu-card">
+        <div>
+          <div class="menu-card-top">
+            <span class="stall-tag">${item.stall}</span>
+            <span class="food-emoji">${item.emoji}</span>
+          </div>
+          <h3>${item.name}</h3>
+          <p class="menu-desc">${item.desc}</p>
         </div>
-        <button class="btn btn-primary full-width" onclick="addToCart('${s.id}')">
-          + Add to Cart
-        </button>
+        <div class="menu-footer">
+          <span class="price-tag">${formatPeso(item.price)}</span>
+          <button
+            class="btn btn-primary btn-sm"
+            ${!item.available ? 'disabled' : ''}
+            onclick="addToCart('${item.id}')"
+          >
+            ${item.available ? '+ Add to Tray' : 'Sold Out'}
+          </button>
+        </div>
       </div>
     `
     )
     .join('');
 }
 
-function addToCart(id) {
-  const menuItem = stalls.find((s) => s.id === id);
-  if (!menuItem) return;
-
-  const existing = cart.find((c) => c.id === id);
+function addToCart(itemId) {
+  const existing = cart.find((c) => c.id === itemId);
   if (existing) {
     existing.qty += 1;
   } else {
-    cart.push({ id: menuItem.id, name: menuItem.item, price: menuItem.price, qty: 1 });
+    cart.push({ id: itemId, qty: 1 });
   }
   renderCart();
 }
 
-function changeQty(id, delta) {
-  const item = cart.find((c) => c.id === id);
-  if (!item) return;
+function updateQty(itemId, delta) {
+  const target = cart.find((c) => c.id === itemId);
+  if (!target) return;
 
-  item.qty += delta;
-  if (item.qty <= 0) {
-    cart = cart.filter((c) => c.id !== id);
+  target.qty += delta;
+  if (target.qty <= 0) {
+    cart = cart.filter((c) => c.id !== itemId);
   }
   renderCart();
+}
+
+function toggleDeliveryField() {
+  const mode = document.getElementById('orderMode').value;
+  const roomGroup = document.getElementById('roomGroup');
+  if (mode === 'delivery') {
+    roomGroup.classList.remove('hidden');
+  } else {
+    roomGroup.classList.add('hidden');
+  }
 }
 
 function renderCart() {
-  const container = document.getElementById('cartItems');
-  const option = document.getElementById('orderOption').value;
+  const list = document.getElementById('cartList');
+  const totalItems = cart.reduce((sum, c) => sum + c.qty, 0);
+  document.getElementById('cart-badge').textContent = `${totalItems} item${totalItems === 1 ? '' : 's'}`;
 
   if (cart.length === 0) {
-    container.innerHTML = '<p class="muted-text">Your cart is empty.</p>';
-    document.getElementById('cartTotal').textContent = formatPeso(0);
+    list.innerHTML = '<p class="muted-sm" style="padding: 12px 0;">Your food tray is empty.</p>';
+    document.getElementById('subtotalText').textContent = formatPeso(0);
+    document.getElementById('deliveryText').textContent = formatPeso(0);
+    document.getElementById('totalText').textContent = formatPeso(0);
     return;
   }
 
-  container.innerHTML = cart
-    .map(
-      (item) => `
-      <div class="cart-item">
-        <div>
-          <div><strong>${item.name}</strong></div>
-          <div class="cart-item-price">${formatPeso(item.price)} each</div>
+  let subtotal = 0;
+  list.innerHTML = cart
+    .map((c) => {
+      const item = menuItems.find((m) => m.id === c.id);
+      if (!item) return '';
+      subtotal += item.price * c.qty;
+
+      return `
+        <div class="cart-item">
+          <div>
+            <strong>${item.name}</strong>
+            <div class="cart-item-sub">${item.stall} • ${formatPeso(item.price)}</div>
+          </div>
+          <div class="qty-controls">
+            <button class="qty-btn" onclick="updateQty('${item.id}', -1)">−</button>
+            <span class="qty-val">${c.qty}</span>
+            <button class="qty-btn" onclick="updateQty('${item.id}', 1)">+</button>
+          </div>
         </div>
-        <div class="qty-controls">
-          <button class="qty-btn" onclick="changeQty('${item.id}', -1)">-</button>
-          <span>${item.qty}</span>
-          <button class="qty-btn" onclick="changeQty('${item.id}', 1)">+</button>
-        </div>
-      </div>
-    `
-    )
+      `;
+    })
     .join('');
 
-  const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-  const deliveryFee = option === 'delivery' ? 10 : 0;
-  document.getElementById('cartTotal').textContent = formatPeso(subtotal + deliveryFee);
+  const mode = document.getElementById('orderMode').value;
+  const deliveryFee = mode === 'delivery' ? 10 : 0;
+
+  document.getElementById('subtotalText').textContent = formatPeso(subtotal);
+  document.getElementById('deliveryText').textContent = formatPeso(deliveryFee);
+  document.getElementById('totalText').textContent = formatPeso(subtotal + deliveryFee);
 }
 
 function placeOrder() {
   if (cart.length === 0) {
-    alert('Please add an item to your cart before placing an order.');
+    alert('Please add at least one item to your food tray first.');
     return;
   }
 
-  const option = document.getElementById('orderOption').value;
-  const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-  const total = subtotal + (option === 'delivery' ? 10 : 0);
-  const orderId = `#QK-${nextOrderNum++}`;
-  const itemsSummary = cart.map((i) => `${i.qty}x ${i.name}`).join(', ');
+  const mode = document.getElementById('orderMode').value;
+  const room = document.getElementById('roomInput').value.trim() || 'Main Campus';
+  const payment = document.getElementById('paymentMethod').value;
 
-  vendorOrders.unshift({
-    id: orderId,
+  let subtotal = 0;
+  const itemLabels = [];
+  cart.forEach((c) => {
+    const item = menuItems.find((m) => m.id === c.id);
+    if (item) {
+      subtotal += item.price * c.qty;
+      itemLabels.push(`${c.qty}x ${item.name}`);
+    }
+  });
+
+  const deliveryFee = mode === 'delivery' ? 10 : 0;
+  const total = subtotal + deliveryFee;
+  const newId = `#QK-${nextOrderNumber++}`;
+  const modeLabel = mode === 'delivery' ? `Room Delivery (${room})` : 'Campus Pickup';
+
+  orders.unshift({
+    id: newId,
     customer: 'Dhanice Erasmo',
-    items: itemsSummary,
-    amount: total,
+    items: itemLabels.join(', '),
+    mode: modeLabel,
+    total: total,
     status: 'Pending'
   });
 
-  document.getElementById('tracking-subtitle').textContent =
-    `Order ${orderId} • ${option === 'delivery' ? 'Room Delivery' : 'Campus Pickup'}`;
-  document.getElementById('tracking-badge').className = 'badge bg-pending';
-  document.getElementById('tracking-badge').textContent = 'Status: Pending';
-  document.getElementById('tracking-note').textContent =
-    'Sent to vendor. Waiting for confirmation.';
-
+  trackedOrderId = newId;
   cart = [];
   renderCart();
-  renderVendorOrders();
-  alert(`Order ${orderId} placed! Total: ${formatPeso(total)}`);
+  renderTracker();
+  renderVendorDashboard();
+
+  document.getElementById('receiptContent').innerHTML = `
+    <p>Thank you, <strong>Dhanice</strong>! Your order has been sent to the canteen queue.</p>
+    <div class="receipt-box">
+      <div><strong>Order ID:</strong> ${newId}</div>
+      <div><strong>Items:</strong> ${itemLabels.join(', ')}</div>
+      <div><strong>Option:</strong> ${modeLabel}</div>
+      <div><strong>Payment:</strong> ${payment}</div>
+      <div><strong>Total Amount:</strong> <span class="primary-title" style="font-weight: 800;">${formatPeso(total)}</span></div>
+    </div>
+  `;
+  openModal('receiptModal');
 }
 
-function getStatusBadgeClass(status) {
+function renderTracker() {
+  const order = orders.find((o) => o.id === trackedOrderId) || orders[0];
+  if (!order) return;
+
+  document.getElementById('tracker-meta').textContent =
+    `Order ${order.id} • ${order.mode} • ${formatPeso(order.total)}`;
+
+  const badge = document.getElementById('tracker-badge');
+  badge.textContent = order.status;
+  badge.className = 'badge ' + getBadgeClass(order.status);
+
+  const steps = ['Pending', 'Preparing', 'Ready', 'Completed'];
+  const currentIdx = steps.indexOf(order.status);
+  const stepLabels = ['1. Order Placed', '2. Preparing', '3. Ready for Pickup', '4. Completed'];
+
+  document.getElementById('tracker-stepper').innerHTML = stepLabels
+    .map((label, idx) => {
+      let cls = 'step';
+      if (order.status === 'Rejected') {
+        cls = 'step';
+      } else if (idx < currentIdx) {
+        cls = 'step done';
+      } else if (idx === currentIdx) {
+        cls = 'step current';
+      }
+      return `<div class="${cls}">${label}</div>`;
+    })
+    .join('');
+
+  const messages = {
+    Pending: 'Waiting for the vendor to accept your order.',
+    Preparing: 'Your meal is now being freshly prepared by the stall.',
+    Ready: 'Your order is ready! Proceed to the pickup counter or wait for your campus runner.',
+    Completed: 'Order completed and paid. Enjoy your meal!',
+    Rejected: 'Sorry, this order was declined by the vendor.'
+  };
+  document.getElementById('tracker-message').textContent = messages[order.status] || '';
+}
+
+// ==================== VENDOR DASHBOARD ====================
+function getBadgeClass(status) {
   if (status === 'Pending') return 'bg-pending';
   if (status === 'Preparing') return 'bg-preparing';
   if (status === 'Ready') return 'bg-ready';
+  if (status === 'Rejected') return 'bg-rejected';
   return 'bg-completed';
 }
 
-function updateOrderStatus(orderId, newStatus) {
-  const order = vendorOrders.find((o) => o.id === orderId);
-  if (!order) return;
+function advanceOrder(orderId, nextStatus) {
+  const target = orders.find((o) => o.id === orderId);
+  if (!target) return;
 
-  order.status = newStatus;
-
-  if (orderId === '#QK-1042' || newStatus === 'Preparing' || newStatus === 'Ready') {
-    document.getElementById('tracking-badge').className = `badge ${getStatusBadgeClass(newStatus)}`;
-    document.getElementById('tracking-badge').textContent = `Status: ${newStatus}`;
+  target.status = nextStatus;
+  if (nextStatus === 'Completed') {
+    vendorRevenue += target.total;
   }
 
-  renderVendorOrders();
+  renderVendorDashboard();
+  renderTracker();
 }
 
-function renderVendorOrders() {
-  const tbody = document.getElementById('vendorOrdersBody');
-  tbody.innerHTML = vendorOrders
+function toggleMenuAvailability(itemId) {
+  const item = menuItems.find((m) => m.id === itemId);
+  if (!item) return;
+
+  item.available = !item.available;
+  renderVendorDashboard();
+  renderMenu();
+}
+
+function submitNewMenuItem(e) {
+  e.preventDefault();
+  const name = document.getElementById('newItemName').value.trim();
+  const desc = document.getElementById('newItemDesc').value.trim();
+  const price = Number(document.getElementById('newItemPrice').value);
+
+  menuItems.unshift({
+    id: 'item-' + Date.now(),
+    stall: 'Campus Bite',
+    name,
+    desc,
+    price,
+    emoji: '🍽️',
+    available: true
+  });
+
+  e.target.reset();
+  closeModal('addMenuModal');
+  renderVendorDashboard();
+  renderMenu();
+}
+
+function renderVendorDashboard() {
+  const pendingCount = orders.filter((o) => o.status === 'Pending').length;
+  document.getElementById('kpi-vendor-orders').textContent = 21 + orders.length;
+  document.getElementById('kpi-vendor-pending').textContent = pendingCount;
+  document.getElementById('kpi-vendor-sales').textContent = formatPeso(vendorRevenue);
+
+  const tbody = document.getElementById('vendorOrdersTable');
+  tbody.innerHTML = orders
     .map((o) => {
-      let actions = '';
+      let actionBtns = '<span class="muted-sm">Closed</span>';
       if (o.status === 'Pending') {
-        actions = `
-          <button class="btn btn-success btn-sm" onclick="updateOrderStatus('${o.id}', 'Preparing')">Accept</button>
-          <button class="btn btn-danger btn-sm" onclick="updateOrderStatus('${o.id}', 'Rejected')">Reject</button>
+        actionBtns = `
+          <button class="btn btn-success btn-sm" onclick="advanceOrder('${o.id}', 'Preparing')">Accept</button>
+          <button class="btn btn-danger btn-sm" onclick="advanceOrder('${o.id}', 'Rejected')">Reject</button>
         `;
       } else if (o.status === 'Preparing') {
-        actions = `
-          <button class="btn btn-primary btn-sm" onclick="updateOrderStatus('${o.id}', 'Ready')">Mark Ready</button>
+        actionBtns = `
+          <button class="btn btn-primary btn-sm" onclick="advanceOrder('${o.id}', 'Ready')">Mark Ready</button>
         `;
       } else if (o.status === 'Ready') {
-        actions = `
-          <button class="btn btn-success btn-sm" onclick="updateOrderStatus('${o.id}', 'Completed')">Confirm Hand Over</button>
+        actionBtns = `
+          <button class="btn btn-success btn-sm" onclick="advanceOrder('${o.id}', 'Completed')">Confirm Hand Over</button>
         `;
-      } else {
-        actions = `<span class="muted-text">No action needed</span>`;
       }
 
       return `
@@ -238,70 +462,97 @@ function renderVendorOrders() {
           <td><strong>${o.id}</strong></td>
           <td>${o.customer}</td>
           <td>${o.items}</td>
-          <td>${formatPeso(o.amount)}</td>
-          <td><span class="badge ${getStatusBadgeClass(o.status)}">${o.status}</span></td>
-          <td>${actions}</td>
+          <td>${o.mode}</td>
+          <td><strong>${formatPeso(o.total)}</strong></td>
+          <td><span class="badge ${getBadgeClass(o.status)}">${o.status}</span></td>
+          <td>${actionBtns}</td>
         </tr>
       `;
     })
     .join('');
 
-  const pendingCount = vendorOrders.filter((o) => o.status === 'Pending').length;
-  document.getElementById('vendor-pending-count').textContent = pendingCount;
-  document.getElementById('vendor-total-orders').textContent = 21 + vendorOrders.length;
+  const vendorItems = menuItems.filter((m) => m.stall === 'Campus Bite');
+  document.getElementById('vendorMenuTable').innerHTML = vendorItems
+    .map(
+      (m) => `
+      <tr>
+        <td><strong>${m.emoji} ${m.name}</strong></td>
+        <td>Campus Bite</td>
+        <td>${formatPeso(m.price)}</td>
+        <td>
+          <span class="badge ${m.available ? 'bg-ready' : 'bg-rejected'}">
+            ${m.available ? 'In Stock' : 'Sold Out'}
+          </span>
+        </td>
+        <td>
+          <button class="btn btn-outline btn-sm" onclick="toggleMenuAvailability('${m.id}')">
+            Switch Status
+          </button>
+        </td>
+      </tr>
+    `
+    )
+    .join('');
 }
 
-function addSampleMenuItem() {
-  const customId = 'item-' + Date.now();
-  stalls.push({
-    id: customId,
-    stall: 'Campus Bite',
-    desc: 'Rice Meals & Snacks • Open',
-    item: 'Tocilog w/ Egg',
-    price: 70
-  });
-  renderStalls();
-  alert('Added "Tocilog w/ Egg (₱70.00)" to Campus Bite on the Customer Screen.');
+// ==================== ADMIN PANEL ====================
+function toggleStallStatus(index, status) {
+  stalls[index].status = status;
+  renderAdminPanel();
+  renderStallFilters();
+  renderMenu();
 }
 
-function updateStallStatus(index, newStatus) {
-  adminStalls[index].status = newStatus;
-  renderAdminStalls();
-}
+function renderAdminPanel() {
+  const approved = stalls.filter((s) => s.status === 'Approved');
+  document.getElementById('kpi-admin-stalls').textContent = `${approved.length} Stalls`;
 
-function renderAdminStalls() {
-  const tbody = document.getElementById('adminStallsBody');
-  tbody.innerHTML = adminStalls
+  document.getElementById('adminStallsTable').innerHTML = stalls
     .map((s, idx) => {
-      let badgeClass = 'bg-pending';
-      if (s.status === 'Approved') badgeClass = 'bg-ready';
-      if (s.status === 'Blocked') badgeClass = 'bg-blocked';
+      let badge = 'bg-pending';
+      if (s.status === 'Approved') badge = 'bg-ready';
+      if (s.status === 'Suspended') badge = 'bg-blocked';
 
-      const actionBtn =
+      const btn =
         s.status === 'Approved'
-          ? `<button class="btn btn-danger btn-sm" onclick="updateStallStatus(${idx}, 'Blocked')">Block</button>`
-          : `<button class="btn btn-success btn-sm" onclick="updateStallStatus(${idx}, 'Approved')">Approve Stall</button>`;
+          ? `<button class="btn btn-danger btn-sm" onclick="toggleStallStatus(${idx}, 'Suspended')">Suspend</button>`
+          : `<button class="btn btn-success btn-sm" onclick="toggleStallStatus(${idx}, 'Approved')">Approve Stall</button>`;
 
       return `
         <tr>
           <td><strong>${s.name}</strong></td>
           <td>${s.owner}</td>
           <td>${formatPeso(s.sales)}</td>
-          <td><span class="badge ${badgeClass}">${s.status}</span></td>
-          <td>${actionBtn}</td>
+          <td><span class="badge ${badge}">${s.status}</span></td>
+          <td>${btn}</td>
         </tr>
       `;
     })
     .join('');
 
-  const activeCount = adminStalls.filter((s) => s.status === 'Approved').length;
-  document.getElementById('admin-active-stalls').textContent = `${activeCount} Stalls`;
+  const maxSales = Math.max(...stalls.map((s) => s.sales), 1);
+  document.getElementById('adminSalesChart').innerHTML = stalls
+    .map((s) => {
+      const pct = Math.round((s.sales / maxSales) * 100);
+      return `
+        <div class="bar-row">
+          <strong>${s.name}</strong>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: ${pct}%;"></div>
+          </div>
+          <span class="bar-amount">${formatPeso(s.sales)}</span>
+        </div>
+      `;
+    })
+    .join('');
 }
 
-// Initial Render
+// ==================== INIT ====================
 document.addEventListener('DOMContentLoaded', () => {
-  renderStalls();
+  renderStallFilters();
+  renderMenu();
   renderCart();
-  renderVendorOrders();
-  renderAdminStalls();
+  renderTracker();
+  renderVendorDashboard();
+  renderAdminPanel();
 });
