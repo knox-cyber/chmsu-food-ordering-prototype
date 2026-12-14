@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuickKanteen - CHMSU Campus Food Ordering UI</title>
+  <!-- Link to external CSS file -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Role Switcher -->
+  <div class="demo-bar">
+    <div><strong>QuickKanteen UI Prototype</strong> (BSIS 2D - Group 4)</div>
+    <div class="demo-tabs">
+      <span>Switch View:</span>
+      <button class="active" onclick="switchRole('customer', this)">1. Customer Screen</button>
+      <button onclick="switchRole('vendor', this)">2. Vendor Dashboard</button>
+      <button onclick="switchRole('admin', this)">3. Admin Panel</button>
+    </div>
+  </div>
+
+  <!-- Main Navbar -->
+  <header>
+    <div>
+      <h1>QuickKanteen</h1>
+      <span>CHMSU Campus Food Ordering &amp; Delivery System</span>
+    </div>
+    <div id="user-greeting">Logged in as: <strong>Student (Dhanice)</strong></div>
+  </header>
+
+  <div class="container">
+    <!-- ==================== 1. CUSTOMER SCREEN ==================== -->
+    <div id="customer" class="screen active">
+      <input
+        type="text"
+        id="searchInput"
+        class="search-bar"
+        placeholder="Search campus stalls or food (e.g., Campus Bite, Brewha, Potato Corner, Sisig)..."
+        oninput="renderStalls()"
+      />
+
+      <div class="customer-layout">
+        <div>
+          <h2>Campus Stalls &amp; Menus</h2>
+          <div id="stallsGrid" class="grid-3"></div>
+
+          <!-- Order Tracking Section -->
+          <div class="card tracking-card">
+            <h3>Live Order Tracking</h3>
+            <p id="tracking-subtitle" class="muted-subtitle">
+              Order #QK-1042 • Campus Bite (Pickup)
+            </p>
+            <div class="tracking-row">
+              <span id="tracking-badge" class="badge bg-preparing">Status: Preparing</span>
+              <span id="tracking-note" class="tracking-note">
+                Estimated pickup in 5 mins. Pay cash upon pickup.
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cart & Checkout -->
+        <div class="card">
+          <h3>Your Cart</h3>
+          <hr class="divider" />
+          <div id="cartItems"></div>
+
+          <div class="option-group">
+            <label for="orderOption" class="option-label">Order Option:</label>
+            <select id="orderOption" class="option-select" onchange="renderCart()">
+              <option value="pickup">Campus Pickup (Pay Cash)</option>
+              <option value="delivery">Room Delivery (+₱10.00)</option>
+            </select>
+          </div>
+
+          <div class="cart-total-row">
+            <span>Total:</span>
+            <span id="cartTotal">₱0.00</span>
+          </div>
+
+          <button class="btn btn-success full-width" onclick="placeOrder()">
+            Confirm &amp; Place Order
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 2. VENDOR DASHBOARD ==================== -->
+    <div id="vendor" class="screen">
+      <div class="section-header">
+        <h2>Vendor Dashboard: Campus Bite</h2>
+        <button class="btn btn-primary" onclick="addSampleMenuItem()">+ Add Quick Menu Item</button>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <h4>Today's Orders</h4>
+          <h2 id="vendor-total-orders">24</h2>
+        </div>
+        <div class="card">
+          <h4>Pending Orders</h4>
+          <h2 id="vendor-pending-count" class="text-secondary">1</h2>
+        </div>
+        <div class="card">
+          <h4>Daily Sales</h4>
+          <h2 id="vendor-daily-sales" class="text-success">₱1,850.00</h2>
+        </div>
+      </div>
+
+      <div class="card section-card">
+        <h3>Incoming Order Queue</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Customer</th>
+                <th>Items</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Vendor Action</th>
+              </tr>
+            </thead>
+            <tbody id="vendorOrdersBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 3. ADMIN PANEL ==================== -->
+    <div id="admin" class="screen">
+      <h2>School Administration Panel (CHMSU)</h2>
+
+      <div class="grid-3">
+        <div class="card">
+          <h4>Total Active Stalls</h4>
+          <h2 id="admin-active-stalls">2 Stalls</h2>
+        </div>
+        <div class="card">
+          <h4>Total Campus Sales (Today)</h4>
+          <h2 class="text-success">₱9,320.00</h2>
+        </div>
+        <div class="card">
+          <h4>Registered Users</h4>
+          <h2>412 Students / Staff</h2>
+        </div>
+      </div>
+
+      <div class="card section-card">
+        <h3>Stall Approval &amp; Sales Monitoring</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Stall Name</th>
+                <th>Owner</th>
+                <th>Today's Sales</th>
+                <th>Status</th>
+                <th>Admin Action</th>
+              </tr>
+            </thead>
+            <tbody id="adminStallsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Link to external JavaScript file -->
+  <script src="script.js"></script>
+</body>
+</html>
