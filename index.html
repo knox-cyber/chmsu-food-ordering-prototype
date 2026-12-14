@@ -3,79 +3,890 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QuickKanteen - CHMSU Campus Food Ordering UI</title>
-  <!-- Link to external CSS file -->
-  <link rel="stylesheet" href="style.css" />
+  <title>QuickKanteen — CHMSU Campus Food Ordering & Delivery System</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;       /* CHMSU Deep Blue */
+      --primary-dark: #172554;
+      --primary-light: #eff6ff;
+      --secondary: #f59e0b;     /* CHMSU Gold */
+      --secondary-dark: #d97706;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #10b981;
+      --success-bg: #d1fae5;
+      --success-text: #065f46;
+      --warning-bg: #fef3c7;
+      --warning-text: #92400e;
+      --info-bg: #dbeafe;
+      --info-text: #1e40af;
+      --danger: #ef4444;
+      --danger-bg: #fee2e2;
+      --danger-text: #991b1b;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.16);
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Demo Role Switcher Bar */
+    .demo-bar {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      border-bottom: 1px solid #1e293b;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .demo-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .demo-pill {
+      background: rgba(245, 158, 11, 0.18);
+      color: var(--secondary);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .demo-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .demo-tabs span {
+      color: #94a3b8;
+      margin-right: 4px;
+    }
+
+    .demo-tabs button {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      padding: 6px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      transition: all 0.2s ease;
+    }
+
+    .demo-tabs button:hover {
+      background: #334155;
+    }
+
+    .demo-tabs button.active {
+      background: var(--secondary);
+      color: #0f172a;
+      border-color: var(--secondary);
+    }
+
+    /* Main Brand Header */
+    header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #ffffff;
+      padding: 18px 32px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      background: var(--secondary);
+      color: var(--primary-dark);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 20px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .brand h1 {
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      line-height: 1.15;
+    }
+
+    .brand p {
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    .user-badge {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--success);
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1200px;
+      width: 100%;
+      margin: 24px auto;
+      padding: 0 20px;
+      flex: 1;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hero Welcome Banner (Customer) */
+    .hero-banner {
+      background: linear-gradient(120deg, #1e3a8a 0%, #2563eb 100%);
+      color: white;
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .hero-banner h2 {
+      font-size: 22px;
+      margin-bottom: 4px;
+    }
+
+    .hero-banner p {
+      font-size: 14px;
+      color: #dbeafe;
+    }
+
+    .hero-tags {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hero-tag {
+      background: rgba(255, 255, 255, 0.15);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Search & Filter Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      align-items: center;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 260px;
+      position: relative;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 14px;
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .search-box input:focus {
+      outline: 2px solid var(--primary);
+      border-color: transparent;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      background: var(--surface);
+      border: 1px solid #cbd5e1;
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .pill-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    /* Customer 2-Column Layout */
+    .customer-layout {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* Menu Grid & Cards */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 20px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .menu-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .menu-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .menu-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .stall-tag {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+
+    .food-emoji {
+      font-size: 28px;
+      line-height: 1;
+    }
+
+    .menu-card h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    .menu-desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .menu-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .price-tag {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 9px 15px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:hover:not(:disabled) {
+      filter: brightness(1.05);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: #0f172a;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #ffffff;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid #cbd5e1;
+      color: var(--text);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    .full-width {
+      width: 100%;
+    }
+
+    /* Sticky Cart */
+    .cart-card {
+      position: sticky;
+      top: 66px;
+    }
+
+    .cart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .cart-count-badge {
+      background: var(--primary);
+      color: white;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 13px;
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .form-group {
+      margin-top: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-size: 13px;
+      background: #ffffff;
+    }
+
+    .summary-rows {
+      margin: 16px 0;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      color: var(--muted);
+    }
+
+    .summary-row.total {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Order Tracking Stepper */
+    .tracking-card {
+      margin-top: 24px;
+    }
+
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 18px 0 12px;
+    }
+
+    .step {
+      text-align: center;
+      padding: 10px 6px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .step.done {
+      background: var(--success-bg);
+      border-color: #6ee7b7;
+      color: var(--success-text);
+    }
+
+    .step.current {
+      background: var(--info-bg);
+      border-color: #93c5fd;
+      color: var(--info-text);
+      font-weight: 700;
+    }
+
+    /* KPI Stat Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+      margin: 16px 0 24px;
+    }
+
+    .kpi-card h4 {
+      font-size: 12px;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.4px;
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--success);
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .bg-pending { background: var(--warning-bg); color: var(--warning-text); }
+    .bg-preparing { background: var(--info-bg); color: var(--info-text); }
+    .bg-ready { background: var(--success-bg); color: var(--success-text); }
+    .bg-completed { background: #e2e8f0; color: #334155; }
+    .bg-rejected, .bg-blocked { background: var(--danger-bg); color: var(--danger-text); }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 650px;
+      background: #ffffff;
+    }
+
+    th, td {
+      padding: 13px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 13.5px;
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Bar Chart (Admin) */
+    .chart-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 140px 1fr 90px;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .bar-track {
+      background: #e2e8f0;
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 200;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: 14px;
+      max-width: 440px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+      animation: fadeIn 0.2s ease;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    footer {
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 16px;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 40px;
+    }
+
+    @media (max-width: 860px) {
+      .customer-layout {
+        grid-template-columns: 1fr;
+      }
+      .cart-card {
+        position: static;
+      }
+      .stepper {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
 </head>
 <body>
-  <!-- Role Switcher -->
+  <!-- Role Switcher Bar -->
   <div class="demo-bar">
-    <div><strong>QuickKanteen UI Prototype</strong> (BSIS 2D - Group 4)</div>
+    <div class="demo-title">
+      <strong>QuickKanteen System</strong>
+      <span class="demo-pill">BSIS 2D • Group 4 Prototype</span>
+    </div>
     <div class="demo-tabs">
-      <span>Switch View:</span>
-      <button class="active" onclick="switchRole('customer', this)">1. Customer Screen</button>
+      <span>Active Portal:</span>
+      <button class="active" onclick="switchRole('customer', this)">1. Customer Portal</button>
       <button onclick="switchRole('vendor', this)">2. Vendor Dashboard</button>
       <button onclick="switchRole('admin', this)">3. Admin Panel</button>
     </div>
   </div>
 
-  <!-- Main Navbar -->
+  <!-- Brand Header -->
   <header>
-    <div>
-      <h1>QuickKanteen</h1>
-      <span>CHMSU Campus Food Ordering &amp; Delivery System</span>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo">QK</div>
+        <div>
+          <h1>QuickKanteen</h1>
+          <p>CHMSU Campus Food Ordering &amp; Delivery System</p>
+        </div>
+      </div>
+      <div class="user-badge">
+        <span class="status-dot"></span>
+        <span id="user-greeting">Logged in as: <strong>Dhanice Erasmo (BSIS Student)</strong></span>
+      </div>
     </div>
-    <div id="user-greeting">Logged in as: <strong>Student (Dhanice)</strong></div>
   </header>
 
   <div class="container">
-    <!-- ==================== 1. CUSTOMER SCREEN ==================== -->
-    <div id="customer" class="screen active">
-      <input
-        type="text"
-        id="searchInput"
-        class="search-bar"
-        placeholder="Search campus stalls or food (e.g., Campus Bite, Brewha, Potato Corner, Sisig)..."
-        oninput="renderStalls()"
-      />
+    <!-- ==================== 1. CUSTOMER PORTAL ==================== -->
+    <section id="customer" class="screen active">
+      <div class="hero-banner">
+        <div>
+          <h2>Skip the Canteen Line, CHMSUans!</h2>
+          <p>Order fresh meals &amp; drinks from accredited campus stalls for quick pickup or classroom delivery.</p>
+        </div>
+        <div class="hero-tags">
+          <span class="hero-tag">📍 Talisay Main Campus</span>
+          <span class="hero-tag">⚡ Avg. Prep: 8–12 mins</span>
+        </div>
+      </div>
+
+      <!-- Search & Stall Filter -->
+      <div class="toolbar">
+        <div class="search-box">
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Search food or stall (e.g., Chicken Sisig, Milk Tea, Fries, Brewha)..."
+            oninput="renderMenu()"
+          />
+        </div>
+        <div class="filter-pills" id="stallFilters"></div>
+      </div>
 
       <div class="customer-layout">
+        <!-- Left: Menu + Live Tracker -->
         <div>
-          <h2>Campus Stalls &amp; Menus</h2>
-          <div id="stallsGrid" class="grid-3"></div>
+          <div id="menuGrid" class="menu-grid"></div>
 
-          <!-- Order Tracking Section -->
+          <!-- Live Order Tracker -->
           <div class="card tracking-card">
-            <h3>Live Order Tracking</h3>
-            <p id="tracking-subtitle" class="muted-subtitle">
-              Order #QK-1042 • Campus Bite (Pickup)
-            </p>
-            <div class="tracking-row">
-              <span id="tracking-badge" class="badge bg-preparing">Status: Preparing</span>
-              <span id="tracking-note" class="tracking-note">
-                Estimated pickup in 5 mins. Pay cash upon pickup.
-              </span>
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+              <div>
+                <h3 style="color: var(--primary);">Live Order Tracking</h3>
+                <p id="tracker-meta" style="font-size: 13px; color: var(--muted);">
+                  Order #QK-1042 • Campus Bite • Campus Pickup
+                </p>
+              </div>
+              <span id="tracker-badge" class="badge bg-preparing">Preparing</span>
             </div>
+
+            <div class="stepper" id="tracker-stepper">
+              <div class="step done">1. Order Placed</div>
+              <div class="step current">2. Preparing</div>
+              <div class="step">3. Ready for Pickup</div>
+              <div class="step">4. Completed</div>
+            </div>
+
+            <p id="tracker-message" style="font-size: 13px; color: var(--text);">
+              Your meal is currently being prepared at <strong>Campus Bite</strong>. Switch to the <strong>Vendor Dashboard</strong> tab above to advance this order's status live!
+            </p>
           </div>
         </div>
 
-        <!-- Cart & Checkout -->
-        <div class="card">
-          <h3>Your Cart</h3>
-          <hr class="divider" />
-          <div id="cartItems"></div>
+        <!-- Right: Cart & Checkout -->
+        <div class="card cart-card">
+          <div class="cart-header">
+            <h3>Your Food Tray</h3>
+            <span id="cart-badge" class="cart-count-badge">2 items</span>
+          </div>
 
-          <div class="option-group">
-            <label for="orderOption" class="option-label">Order Option:</label>
-            <select id="orderOption" class="option-select" onchange="renderCart()">
-              <option value="pickup">Campus Pickup (Pay Cash)</option>
-              <option value="delivery">Room Delivery (+₱10.00)</option>
+          <div id="cartList"></div>
+
+          <div class="form-group">
+            <label for="orderMode">Fulfillment Option</label>
+            <select id="orderMode" class="form-control" onchange="toggleDeliveryField(); renderCart();">
+              <option value="pickup">Campus Canteen Pickup (Free)</option>
+              <option value="delivery">Classroom / Building Delivery (+₱10.00)</option>
             </select>
           </div>
 
-          <div class="cart-total-row">
-            <span>Total:</span>
-            <span id="cartTotal">₱0.00</span>
+          <div class="form-group" id="roomGroup" style="display: none;">
+            <label for="roomInput">Building &amp; Room Number</label>
+            <input type="text" id="roomInput" class="form-control" value="CCS Building, Room 302" />
+          </div>
+
+          <div class="form-group">
+            <label for="paymentMethod">Payment Method</label>
+            <select id="paymentMethod" class="form-control">
+              <option value="Cash upon Pickup/Delivery">Cash upon Pickup / Delivery</option>
+              <option value="GCash (Campus Express)">GCash (Campus Express)</option>
+            </select>
+          </div>
+
+          <div class="summary-rows">
+            <div class="summary-row">
+              <span>Subtotal</span>
+              <span id="subtotalText">₱0.00</span>
+            </div>
+            <div class="summary-row">
+              <span>Delivery Fee</span>
+              <span id="deliveryText">₱0.00</span>
+            </div>
+            <div class="summary-row total">
+              <span>Total</span>
+              <span id="totalText">₱0.00</span>
+            </div>
           </div>
 
           <button class="btn btn-success full-width" onclick="placeOrder()">
@@ -83,31 +894,37 @@
           </button>
         </div>
       </div>
-    </div>
+    </section>
 
     <!-- ==================== 2. VENDOR DASHBOARD ==================== -->
-    <div id="vendor" class="screen">
-      <div class="section-header">
-        <h2>Vendor Dashboard: Campus Bite</h2>
-        <button class="btn btn-primary" onclick="addSampleMenuItem()">+ Add Quick Menu Item</button>
+    <section id="vendor" class="screen">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+        <div>
+          <h2>Vendor Dashboard: Campus Bite</h2>
+          <p style="font-size: 13px; color: var(--muted);">Manage incoming student orders and update stall menu availability.</p>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('addMenuModal')">+ Add New Menu Item</button>
       </div>
 
-      <div class="grid-3">
-        <div class="card">
-          <h4>Today's Orders</h4>
-          <h2 id="vendor-total-orders">24</h2>
+      <div class="kpi-grid">
+        <div class="card kpi-card">
+          <h4>Today's Total Orders</h4>
+          <div class="kpi-value" id="kpi-vendor-orders">24</div>
+          <div class="kpi-sub">+4 vs yesterday</div>
         </div>
-        <div class="card">
-          <h4>Pending Orders</h4>
-          <h2 id="vendor-pending-count" class="text-secondary">1</h2>
+        <div class="card kpi-card">
+          <h4>Pending Queue</h4>
+          <div class="kpi-value" id="kpi-vendor-pending" style="color: var(--secondary-dark);">1</div>
+          <div class="kpi-sub" style="color: var(--muted);">Awaiting vendor acceptance</div>
         </div>
-        <div class="card">
-          <h4>Daily Sales</h4>
-          <h2 id="vendor-daily-sales" class="text-success">₱1,850.00</h2>
+        <div class="card kpi-card">
+          <h4>Daily Stall Revenue</h4>
+          <div class="kpi-value" id="kpi-vendor-sales" style="color: var(--success);">₱1,850.00</div>
+          <div class="kpi-sub">Updated in real time</div>
         </div>
       </div>
 
-      <div class="card section-card">
+      <div class="card" style="margin-bottom: 24px;">
         <h3>Incoming Order Queue</h3>
         <div class="table-wrap">
           <table>
@@ -115,58 +932,687 @@
               <tr>
                 <th>Order ID</th>
                 <th>Customer</th>
-                <th>Items</th>
-                <th>Amount</th>
+                <th>Order Details</th>
+                <th>Mode</th>
+                <th>Total</th>
                 <th>Status</th>
-                <th>Vendor Action</th>
+                <th>Actions</th>
               </tr>
             </thead>
-            <tbody id="vendorOrdersBody"></tbody>
+            <tbody id="vendorOrdersTable"></tbody>
           </table>
         </div>
       </div>
-    </div>
 
-    <!-- ==================== 3. ADMIN PANEL ==================== -->
-    <div id="admin" class="screen">
-      <h2>School Administration Panel (CHMSU)</h2>
-
-      <div class="grid-3">
-        <div class="card">
-          <h4>Total Active Stalls</h4>
-          <h2 id="admin-active-stalls">2 Stalls</h2>
-        </div>
-        <div class="card">
-          <h4>Total Campus Sales (Today)</h4>
-          <h2 class="text-success">₱9,320.00</h2>
-        </div>
-        <div class="card">
-          <h4>Registered Users</h4>
-          <h2>412 Students / Staff</h2>
-        </div>
-      </div>
-
-      <div class="card section-card">
-        <h3>Stall Approval &amp; Sales Monitoring</h3>
+      <div class="card">
+        <h3>My Stall Menu Availability</h3>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Stall Name</th>
-                <th>Owner</th>
-                <th>Today's Sales</th>
-                <th>Status</th>
-                <th>Admin Action</th>
+                <th>Item Name</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Availability</th>
+                <th>Quick Toggle</th>
               </tr>
             </thead>
-            <tbody id="adminStallsBody"></tbody>
+            <tbody id="vendorMenuTable"></tbody>
           </table>
         </div>
       </div>
+    </section>
+
+    <!-- ==================== 3. ADMIN PANEL ==================== -->
+    <section id="admin" class="screen">
+      <div>
+        <h2>CHMSU Administration Panel</h2>
+        <p style="font-size: 13px; color: var(--muted);">Monitor campus canteen sales, accredit food stalls, and manage student accounts.</p>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="card kpi-card">
+          <h4>Accredited Active Stalls</h4>
+          <div class="kpi-value" id="kpi-admin-stalls">3 Stalls</div>
+          <div class="kpi-sub">Talisay Main Canteen</div>
+        </div>
+        <div class="card kpi-card">
+          <h4>Campus-Wide Sales (Today)</h4>
+          <div class="kpi-value" style="color: var(--success);">₱14,320.00</div>
+          <div class="kpi-sub">+12.4% vs last week</div>
+        </div>
+        <div class="card kpi-card">
+          <h4>Registered Campus Users</h4>
+          <div class="kpi-value">412</div>
+          <div class="kpi-sub">385 Students • 27 Faculty/Staff</div>
+        </div>
+      </div>
+
+      <div class="customer-layout" style="grid-template-columns: 1.4fr 1fr;">
+        <div class="card">
+          <h3>Stall Accreditation &amp; Monitoring</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Stall Name</th>
+                  <th>Owner</th>
+                  <th>Today's Sales</th>
+                  <th>Status</th>
+                  <th>Admin Action</th>
+                </tr>
+              </thead>
+              <tbody id="adminStallsTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Sales Share by Stall</h3>
+          <p style="font-size: 13px; color: var(--muted);">Live revenue breakdown across approved campus vendors.</p>
+          <div class="chart-bars" id="adminSalesChart"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Receipt Modal -->
+  <div class="modal-backdrop" id="receiptModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 style="color: var(--primary);">Order Confirmed!</h3>
+        <button class="close-btn" onclick="closeModal('receiptModal')">&times;</button>
+      </div>
+      <div id="receiptContent" style="font-size: 14px;"></div>
+      <button class="btn btn-primary full-width" style="margin-top: 18px;" onclick="closeModal('receiptModal')">
+        Track My Order
+      </button>
     </div>
   </div>
 
-  <!-- Link to external JavaScript file -->
-  <script src="script.js"></script>
+  <!-- Add Menu Item Modal -->
+  <div class="modal-backdrop" id="addMenuModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 style="color: var(--primary);">Add New Menu Item</h3>
+        <button class="close-btn" onclick="closeModal('addMenuModal')">&times;</button>
+      </div>
+      <form onsubmit="submitNewMenuItem(event)">
+        <div class="form-group">
+          <label>Food / Drink Name</label>
+          <input type="text" id="newItemName" class="form-control" placeholder="e.g., Pork Tocilog w/ Egg" required />
+        </div>
+        <div class="form-group">
+          <label>Short Description</label>
+          <input type="text" id="newItemDesc" class="form-control" placeholder="e.g., Sweet cured pork, garlic rice & sunny-side egg" required />
+        </div>
+        <div class="form-group">
+          <label>Price (₱)</label>
+          <input type="number" id="newItemPrice" class="form-control" min="10" step="5" value="70" required />
+        </div>
+        <button type="submit" class="btn btn-success full-width" style="margin-top: 18px;">
+          Publish to Customer Menu
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <footer>
+    <strong>QuickKanteen</strong> — Carlos Hilado Memorial State University (CHMSU) • BSIS 2D Group 4 System Prototype
+  </footer>
+
+  <script>
+    // ==================== STATE DATA ====================
+    let menuItems = [
+      {
+        id: 'item-1',
+        stall: 'Campus Bite',
+        name: 'Chicken Sisig w/ Rice',
+        desc: 'Crispy chopped chicken sisig with calamansi, chili, and steamed rice.',
+        price: 65,
+        emoji: '🍛',
+        available: true
+      },
+      {
+        id: 'item-2',
+        stall: 'Campus Bite',
+        name: 'Burger Steak Meal',
+        desc: '2 juicy beef patties smothered in mushroom gravy with java rice.',
+        price: 60,
+        emoji: '🍔',
+        available: true
+      },
+      {
+        id: 'item-3',
+        stall: 'Brewha',
+        name: 'Okinawa Milk Tea (Large)',
+        desc: 'Roasted brown sugar milk tea with chewy tapioca pearls.',
+        price: 55,
+        emoji: '🧋',
+        available: true
+      },
+      {
+        id: 'item-4',
+        stall: 'Brewha',
+        name: 'Iced Spanish Latte',
+        desc: 'Chilled espresso blended with creamy condensed and fresh milk.',
+        price: 65,
+        emoji: '☕',
+        available: true
+      },
+      {
+        id: 'item-5',
+        stall: 'Potato Corner',
+        name: 'Jumbo Flavored Fries',
+        desc: 'Freshly cooked crispy fries tossed in Cheese, BBQ, or Sour Cream.',
+        price: 75,
+        emoji: '🍟',
+        available: true
+      },
+      {
+        id: 'item-6',
+        stall: 'Talisay Fresh Buko',
+        name: 'Chilled Buko Shake',
+        desc: 'Pure young coconut blended with crushed ice and milk.',
+        price: 45,
+        emoji: '🥥',
+        available: true
+      }
+    ];
+
+    let cart = [
+      { id: 'item-1', qty: 1 },
+      { id: 'item-3', qty: 1 }
+    ];
+
+    let orders = [
+      {
+        id: '#QK-1045',
+        customer: 'Juan Dela Cruz',
+        items: '2x Chicken Sisig w/ Rice',
+        mode: 'Pickup',
+        total: 130,
+        status: 'Pending'
+      },
+      {
+        id: '#QK-1042',
+        customer: 'Dhanice Erasmo',
+        items: '1x Chicken Sisig w/ Rice, 1x Okinawa Milk Tea',
+        mode: 'Campus Pickup',
+        total: 120,
+        status: 'Preparing'
+      },
+      {
+        id: '#QK-1039',
+        customer: 'Maria Santos',
+        items: '1x Jumbo Flavored Fries',
+        mode: 'Room Delivery (CCS 204)',
+        total: 85,
+        status: 'Ready'
+      }
+    ];
+
+    let stalls = [
+      { name: 'Campus Bite', owner: 'Pedro Reyes', sales: 4850, status: 'Approved' },
+      { name: 'Brewha', owner: 'Ana Lim', sales: 5320, status: 'Approved' },
+      { name: 'Potato Corner', owner: 'Carlo Mendoza', sales: 4150, status: 'Approved' },
+      { name: 'Talisay Fresh Buko', owner: 'Mark Gomez', sales: 950, status: 'Pending Approval' }
+    ];
+
+    let selectedStallFilter = 'All';
+    let trackedOrderId = '#QK-1042';
+    let nextOrderNumber = 1046;
+    let vendorRevenue = 1850;
+
+    // ==================== HELPERS ====================
+    function formatPeso(val) {
+      return '₱' + Number(val).toLocaleString('en-PH', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    // ==================== ROLE SWITCHING ====================
+    function switchRole(role, btn) {
+      document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
+      document.querySelectorAll('.demo-tabs button').forEach((b) => b.classList.remove('active'));
+
+      document.getElementById(role).classList.add('active');
+      btn.classList.add('active');
+
+      const greeting = document.getElementById('user-greeting');
+      if (role === 'customer') {
+        greeting.innerHTML = 'Logged in as: <strong>Dhanice Erasmo (BSIS Student)</strong>';
+      } else if (role === 'vendor') {
+        greeting.innerHTML = 'Logged in as: <strong>Pedro Reyes (Vendor — Campus Bite)</strong>';
+      } else {
+        greeting.innerHTML = 'Logged in as: <strong>CHMSU Canteen Administrator</strong>';
+      }
+    }
+
+    // ==================== CUSTOMER PORTAL ====================
+    function renderStallFilters() {
+      const approvedStallNames = stalls.filter((s) => s.status === 'Approved').map((s) => s.name);
+      const filters = ['All', ...approvedStallNames];
+      const container = document.getElementById('stallFilters');
+
+      container.innerHTML = filters
+        .map(
+          (name) => `
+          <button
+            class="pill-btn ${selectedStallFilter === name ? 'active' : ''}"
+            onclick="setStallFilter('${name}')"
+          >
+            ${name}
+          </button>
+        `
+        )
+        .join('');
+    }
+
+    function setStallFilter(name) {
+      selectedStallFilter = name;
+      renderStallFilters();
+      renderMenu();
+    }
+
+    function renderMenu() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const approvedStallNames = stalls.filter((s) => s.status === 'Approved').map((s) => s.name);
+      const grid = document.getElementById('menuGrid');
+
+      const visible = menuItems.filter((item) => {
+        if (!approvedStallNames.includes(item.stall)) return false;
+        if (selectedStallFilter !== 'All' && item.stall !== selectedStallFilter) return false;
+        return (
+          item.name.toLowerCase().includes(query) ||
+          item.stall.toLowerCase().includes(query) ||
+          item.desc.toLowerCase().includes(query)
+        );
+      });
+
+      if (visible.length === 0) {
+        grid.innerHTML = `
+          <div class="card" style="grid-column: 1 / -1; text-align: center; padding: 32px;">
+            <p style="color: var(--muted);">No matching food items or stalls found.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = visible
+        .map(
+          (item) => `
+          <div class="card menu-card">
+            <div>
+              <div class="menu-card-top">
+                <span class="stall-tag">${item.stall}</span>
+                <span class="food-emoji">${item.emoji}</span>
+              </div>
+              <h3>${item.name}</h3>
+              <p class="menu-desc">${item.desc}</p>
+            </div>
+            <div class="menu-footer">
+              <span class="price-tag">${formatPeso(item.price)}</span>
+              <button
+                class="btn btn-primary btn-sm"
+                ${!item.available ? 'disabled' : ''}
+                onclick="addToCart('${item.id}')"
+              >
+                ${item.available ? '+ Add to Tray' : 'Sold Out'}
+              </button>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function addToCart(itemId) {
+      const existing = cart.find((c) => c.id === itemId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ id: itemId, qty: 1 });
+      }
+      renderCart();
+    }
+
+    function updateQty(itemId, delta) {
+      const target = cart.find((c) => c.id === itemId);
+      if (!target) return;
+
+      target.qty += delta;
+      if (target.qty <= 0) {
+        cart = cart.filter((c) => c.id !== itemId);
+      }
+      renderCart();
+    }
+
+    function toggleDeliveryField() {
+      const mode = document.getElementById('orderMode').value;
+      document.getElementById('roomGroup').style.display = mode === 'delivery' ? 'block' : 'none';
+    }
+
+    function renderCart() {
+      const list = document.getElementById('cartList');
+      const totalItems = cart.reduce((sum, c) => sum + c.qty, 0);
+      document.getElementById('cart-badge').textContent = `${totalItems} item${totalItems === 1 ? '' : 's'}`;
+
+      if (cart.length === 0) {
+        list.innerHTML = '<p style="font-size: 13px; color: var(--muted); padding: 12px 0;">Your food tray is empty.</p>';
+        document.getElementById('subtotalText').textContent = formatPeso(0);
+        document.getElementById('deliveryText').textContent = formatPeso(0);
+        document.getElementById('totalText').textContent = formatPeso(0);
+        return;
+      }
+
+      let subtotal = 0;
+      list.innerHTML = cart
+        .map((c) => {
+          const item = menuItems.find((m) => m.id === c.id);
+          if (!item) return '';
+          subtotal += item.price * c.qty;
+
+          return `
+            <div class="cart-item">
+              <div>
+                <strong>${item.name}</strong>
+                <div style="font-size: 11px; color: var(--muted);">${item.stall} • ${formatPeso(item.price)}</div>
+              </div>
+              <div class="qty-controls">
+                <button class="qty-btn" onclick="updateQty('${item.id}', -1)">−</button>
+                <span style="font-weight: 700; min-width: 16px; text-align: center;">${c.qty}</span>
+                <button class="qty-btn" onclick="updateQty('${item.id}', 1)">+</button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      const mode = document.getElementById('orderMode').value;
+      const deliveryFee = mode === 'delivery' ? 10 : 0;
+
+      document.getElementById('subtotalText').textContent = formatPeso(subtotal);
+      document.getElementById('deliveryText').textContent = formatPeso(deliveryFee);
+      document.getElementById('totalText').textContent = formatPeso(subtotal + deliveryFee);
+    }
+
+    function placeOrder() {
+      if (cart.length === 0) {
+        alert('Please add at least one item to your food tray first.');
+        return;
+      }
+
+      const mode = document.getElementById('orderMode').value;
+      const room = document.getElementById('roomInput').value.trim() || 'Main Campus';
+      const payment = document.getElementById('paymentMethod').value;
+
+      let subtotal = 0;
+      const itemLabels = [];
+      cart.forEach((c) => {
+        const item = menuItems.find((m) => m.id === c.id);
+        if (item) {
+          subtotal += item.price * c.qty;
+          itemLabels.push(`${c.qty}x ${item.name}`);
+        }
+      });
+
+      const deliveryFee = mode === 'delivery' ? 10 : 0;
+      const total = subtotal + deliveryFee;
+      const newId = `#QK-${nextOrderNumber++}`;
+      const modeLabel = mode === 'delivery' ? `Room Delivery (${room})` : 'Campus Pickup';
+
+      orders.unshift({
+        id: newId,
+        customer: 'Dhanice Erasmo',
+        items: itemLabels.join(', '),
+        mode: modeLabel,
+        total: total,
+        status: 'Pending'
+      });
+
+      trackedOrderId = newId;
+      cart = [];
+      renderCart();
+      renderTracker();
+      renderVendorDashboard();
+
+      document.getElementById('receiptContent').innerHTML = `
+        <p style="margin-bottom: 10px;">Thank you, <strong>Dhanice</strong>! Your order has been sent to the canteen queue.</p>
+        <div style="background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid var(--border); line-height: 1.7;">
+          <div><strong>Order ID:</strong> ${newId}</div>
+          <div><strong>Items:</strong> ${itemLabels.join(', ')}</div>
+          <div><strong>Option:</strong> ${modeLabel}</div>
+          <div><strong>Payment:</strong> ${payment}</div>
+          <div><strong>Total Amount:</strong> <span style="color: var(--primary); font-weight: 800;">${formatPeso(total)}</span></div>
+        </div>
+      `;
+      openModal('receiptModal');
+    }
+
+    function renderTracker() {
+      const order = orders.find((o) => o.id === trackedOrderId) || orders[0];
+      if (!order) return;
+
+      document.getElementById('tracker-meta').textContent =
+        `Order ${order.id} • ${order.mode} • ${formatPeso(order.total)}`;
+
+      const badge = document.getElementById('tracker-badge');
+      badge.textContent = order.status;
+      badge.className = 'badge ' + getBadgeClass(order.status);
+
+      const steps = ['Pending', 'Preparing', 'Ready', 'Completed'];
+      const currentIdx = steps.indexOf(order.status);
+      const stepLabels = ['1. Order Placed', '2. Preparing', '3. Ready for Pickup', '4. Completed'];
+
+      document.getElementById('tracker-stepper').innerHTML = stepLabels
+        .map((label, idx) => {
+          let cls = 'step';
+          if (order.status === 'Rejected') {
+            cls = 'step';
+          } else if (idx < currentIdx) {
+            cls = 'step done';
+          } else if (idx === currentIdx) {
+            cls = 'step current';
+          }
+          return `<div class="${cls}">${label}</div>`;
+        })
+        .join('');
+
+      const messages = {
+        Pending: 'Waiting for the vendor to accept your order.',
+        Preparing: 'Your meal is now being freshly prepared by the stall.',
+        Ready: 'Your order is ready! Proceed to the pickup counter or wait for your campus runner.',
+        Completed: 'Order completed and paid. Enjoy your meal!',
+        Rejected: 'Sorry, this order was declined by the vendor.'
+      };
+      document.getElementById('tracker-message').textContent = messages[order.status] || '';
+    }
+
+    // ==================== VENDOR DASHBOARD ====================
+    function getBadgeClass(status) {
+      if (status === 'Pending') return 'bg-pending';
+      if (status === 'Preparing') return 'bg-preparing';
+      if (status === 'Ready') return 'bg-ready';
+      if (status === 'Rejected') return 'bg-rejected';
+      return 'bg-completed';
+    }
+
+    function advanceOrder(orderId, nextStatus) {
+      const target = orders.find((o) => o.id === orderId);
+      if (!target) return;
+
+      target.status = nextStatus;
+      if (nextStatus === 'Completed') {
+        vendorRevenue += target.total;
+      }
+
+      renderVendorDashboard();
+      renderTracker();
+    }
+
+    function toggleMenuAvailability(itemId) {
+      const item = menuItems.find((m) => m.id === itemId);
+      if (!item) return;
+
+      item.available = !item.available;
+      renderVendorDashboard();
+      renderMenu();
+    }
+
+    function submitNewMenuItem(e) {
+      e.preventDefault();
+      const name = document.getElementById('newItemName').value.trim();
+      const desc = document.getElementById('newItemDesc').value.trim();
+      const price = Number(document.getElementById('newItemPrice').value);
+
+      menuItems.unshift({
+        id: 'item-' + Date.now(),
+        stall: 'Campus Bite',
+        name,
+        desc,
+        price,
+        emoji: '🍽️',
+        available: true
+      });
+
+      e.target.reset();
+      closeModal('addMenuModal');
+      renderVendorDashboard();
+      renderMenu();
+    }
+
+    function renderVendorDashboard() {
+      const pendingCount = orders.filter((o) => o.status === 'Pending').length;
+      document.getElementById('kpi-vendor-orders').textContent = 21 + orders.length;
+      document.getElementById('kpi-vendor-pending').textContent = pendingCount;
+      document.getElementById('kpi-vendor-sales').textContent = formatPeso(vendorRevenue);
+
+      const tbody = document.getElementById('vendorOrdersTable');
+      tbody.innerHTML = orders
+        .map((o) => {
+          let actionBtns = '<span style="color: var(--muted); font-size: 12px;">Closed</span>';
+          if (o.status === 'Pending') {
+            actionBtns = `
+              <button class="btn btn-success btn-sm" onclick="advanceOrder('${o.id}', 'Preparing')">Accept</button>
+              <button class="btn btn-danger btn-sm" onclick="advanceOrder('${o.id}', 'Rejected')">Reject</button>
+            `;
+          } else if (o.status === 'Preparing') {
+            actionBtns = `
+              <button class="btn btn-primary btn-sm" onclick="advanceOrder('${o.id}', 'Ready')">Mark Ready</button>
+            `;
+          } else if (o.status === 'Ready') {
+            actionBtns = `
+              <button class="btn btn-success btn-sm" onclick="advanceOrder('${o.id}', 'Completed')">Confirm Hand Over</button>
+            `;
+          }
+
+          return `
+            <tr>
+              <td><strong>${o.id}</strong></td>
+              <td>${o.customer}</td>
+              <td>${o.items}</td>
+              <td>${o.mode}</td>
+              <td><strong>${formatPeso(o.total)}</strong></td>
+              <td><span class="badge ${getBadgeClass(o.status)}">${o.status}</span></td>
+              <td>${actionBtns}</td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      const vendorItems = menuItems.filter((m) => m.stall === 'Campus Bite');
+      document.getElementById('vendorMenuTable').innerHTML = vendorItems
+        .map(
+          (m) => `
+          <tr>
+            <td><strong>${m.emoji} ${m.name}</strong></td>
+            <td>Campus Bite</td>
+            <td>${formatPeso(m.price)}</td>
+            <td>
+              <span class="badge ${m.available ? 'bg-ready' : 'bg-rejected'}">
+                ${m.available ? 'In Stock' : 'Sold Out'}
+              </span>
+            </td>
+            <td>
+              <button class="btn btn-outline btn-sm" onclick="toggleMenuAvailability('${m.id}')">
+                Switch Status
+              </button>
+            </td>
+          </tr>
+        `
+        )
+        .join('');
+    }
+
+    // ==================== ADMIN PANEL ====================
+    function toggleStallStatus(index, status) {
+      stalls[index].status = status;
+      renderAdminPanel();
+      renderStallFilters();
+      renderMenu();
+    }
+
+    function renderAdminPanel() {
+      const approved = stalls.filter((s) => s.status === 'Approved');
+      document.getElementById('kpi-admin-stalls').textContent = `${approved.length} Stalls`;
+
+      document.getElementById('adminStallsTable').innerHTML = stalls
+        .map((s, idx) => {
+          let badge = 'bg-pending';
+          if (s.status === 'Approved') badge = 'bg-ready';
+          if (s.status === 'Suspended') badge = 'bg-blocked';
+
+          const btn =
+            s.status === 'Approved'
+              ? `<button class="btn btn-danger btn-sm" onclick="toggleStallStatus(${idx}, 'Suspended')">Suspend</button>`
+              : `<button class="btn btn-success btn-sm" onclick="toggleStallStatus(${idx}, 'Approved')">Approve Stall</button>`;
+
+          return `
+            <tr>
+              <td><strong>${s.name}</strong></td>
+              <td>${s.owner}</td>
+              <td>${formatPeso(s.sales)}</td>
+              <td><span class="badge ${badge}">${s.status}</span></td>
+              <td>${btn}</td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      const maxSales = Math.max(...stalls.map((s) => s.sales), 1);
+      document.getElementById('adminSalesChart').innerHTML = stalls
+        .map((s) => {
+          const pct = Math.round((s.sales / maxSales) * 100);
+          return `
+            <div class="bar-row">
+              <strong>${s.name}</strong>
+              <div class="bar-track">
+                <div class="bar-fill" style="width: ${pct}%;"></div>
+              </div>
+              <span style="text-align: right; font-weight: 600;">${formatPeso(s.sales)}</span>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    // ==================== INIT ====================
+    renderStallFilters();
+    renderMenu();
+    renderCart();
+    renderTracker();
+    renderVendorDashboard();
+    renderAdminPanel();
+  </script>
 </body>
 </html>
